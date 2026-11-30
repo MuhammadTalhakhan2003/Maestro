@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+exports/
+data/
+training/*.pt
+
+# Downloaded automatically by main.py on first run
+models/hand_landmarker.task
+models/selfie_segmenter.tflite
+models/*.part
+
+# Generated automatically when the Slides scene opens with an empty folder
+slides/

@@ -1,0 +1,6 @@
+# Only needed to (re)train the handwriting model; the app itself runs without torch.
+-r requirements.txt
+torch>=2.4
+onnx
+onnxscript
+matplotlib
