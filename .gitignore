@@ -13,3 +13,7 @@ models/*.part
 
 # Generated automatically when the Slides scene opens with an empty folder
 slides/
+
+# Vercel CLI (contains a token, never commit)
+.vercel/
+.env*

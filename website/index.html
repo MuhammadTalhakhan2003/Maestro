@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maestro — Conduct your canvas</title>
+<meta name="description" content="Maestro is a gesture-driven creative studio built on computer vision: draw, write, solve maths and present with your hands, using an ordinary webcam.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Maestro — Conduct your canvas">
+<meta property="og:description" content="A gesture-driven creative studio built on computer vision. OpenCV · MediaPipe · a custom CNN trained on EMNIST.">
+<meta property="og:url" content="https://maestro-gestures.vercel.app/">
+<meta property="og:image" content="https://maestro-gestures.vercel.app/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://maestro-gestures.vercel.app/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e18'/%3E%3Cpath d='M16 46V20l16 16 16-16v26' fill='none' stroke='%23f0c45a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #090b13;
+    --bg-2: #0f1220;
+    --panel: rgba(255, 255, 255, 0.035);
+    --line: rgba(255, 255, 255, 0.09);
+    --text: #eceef4;
+    --dim: #959bae;
+    --gold: #f0c45a;
+    --gold-soft: rgba(240, 196, 90, 0.14);
+    --radius: 18px;
+    --max: 1160px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: radial-gradient(1200px 700px at 70% -10%, #18203a 0%, transparent 60%), var(--bg);
+    color: var(--text);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  img, video { display: block; max-width: 100%; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+  .serif { font-family: "Cormorant Garamond", Georgia, serif; }
+  .stat b, .big, .card .n, .step small { font-variant-numeric: lining-nums; }
+
+  /* nav */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: rgba(9, 11, 19, 0.72);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { font-weight: 600; letter-spacing: 0.42em; color: var(--gold); font-size: 15px; }
+  .links { display: flex; gap: 28px; align-items: center; font-size: 14px; color: var(--dim); }
+  .links a:hover { color: var(--text); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 20px; border-radius: 999px; font-size: 14px; font-weight: 500;
+    border: 1px solid var(--line); background: var(--panel); color: var(--text);
+    transition: border-color .2s, background .2s, transform .2s;
+  }
+  .btn:hover { border-color: rgba(240, 196, 90, .5); transform: translateY(-1px); }
+  .btn.gold { background: var(--gold); color: #17130a; border-color: var(--gold); }
+  .btn.gold:hover { background: #f5cf73; }
+  .btn svg { width: 16px; height: 16px; }
+
+  /* hero */
+  header { padding: 96px 0 56px; text-align: center; }
+  .eyebrow { color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; }
+  h1 { font-size: clamp(54px, 9vw, 104px); font-weight: 400; line-height: 1; margin: 22px 0 10px; letter-spacing: -0.01em; }
+  h1 em { color: var(--gold); font-style: italic; }
+  .lede { max-width: 640px; margin: 18px auto 34px; color: var(--dim); font-size: 18px; font-weight: 300; }
+  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .stage { margin-top: 56px; position: relative; }
+  .stage::before {
+    content: ""; position: absolute; inset: 8% 10% -6%; z-index: -1;
+    background: radial-gradient(closest-side, rgba(96, 184, 250, .22), transparent);
+    filter: blur(40px);
+  }
+  .frame {
+    border-radius: 22px; overflow: hidden; border: 1px solid var(--line);
+    box-shadow: 0 40px 120px rgba(0, 0, 0, .55);
+    background: #000;
+  }
+  .note { margin-top: 14px; color: var(--dim); font-size: 13px; text-align: center; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: var(--radius); margin-top: 72px; background: var(--panel); }
+  .stat { padding: 28px 24px; border-left: 1px solid var(--line); }
+  .stat:first-child { border-left: 0; }
+  .stat b { display: block; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; font-size: 44px; line-height: 1.1; color: var(--text); }
+  .stat span { color: var(--dim); font-size: 13px; }
+
+  /* sections */
+  section { padding: 110px 0 0; }
+  .head { max-width: 680px; margin-bottom: 44px; }
+  h2 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 400; font-size: clamp(38px, 5vw, 56px); line-height: 1.08; margin-top: 14px; }
+  .head p { color: var(--dim); margin-top: 14px; font-size: 17px; font-weight: 300; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card {
+    padding: 28px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--panel);
+    transition: border-color .25s, transform .25s, background .25s;
+  }
+  .card:hover { border-color: rgba(240, 196, 90, .35); background: rgba(255, 255, 255, .05); transform: translateY(-2px); }
+  .card .n { font-family: "Cormorant Garamond", Georgia, serif; color: var(--gold); font-size: 22px; }
+  .card h3 { font-size: 17px; font-weight: 600; margin: 10px 0 8px; }
+  .card p { color: var(--dim); font-size: 14.5px; }
+  .card .tag { display: inline-block; margin-top: 14px; font-size: 11.5px; color: var(--gold); background: var(--gold-soft); padding: 4px 10px; border-radius: 999px; }
+
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  figure { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--bg-2); }
+  figure img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  figcaption { padding: 16px 20px; font-size: 14px; color: var(--dim); }
+  figcaption b { color: var(--text); font-weight: 600; margin-right: 6px; }
+
+  /* pipeline */
+  .pipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .step { padding: 26px 22px; border-left: 1px solid var(--line); background: var(--panel); position: relative; }
+  .step:first-child { border-left: 0; }
+  .step small { color: var(--gold); font-size: 11px; letter-spacing: .2em; font-weight: 600; }
+  .step h4 { font-size: 16px; font-weight: 600; margin: 8px 0 6px; }
+  .step p { font-size: 13.5px; color: var(--dim); }
+
+  /* model */
+  .model { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; align-items: start; }
+  .chart { background: #fff; border-radius: var(--radius); padding: 10px; border: 1px solid var(--line); }
+  .chart img { border-radius: 10px; }
+  .facts { list-style: none; display: grid; gap: 12px; margin-top: 24px; }
+  .facts li { display: flex; gap: 12px; color: var(--dim); font-size: 15px; }
+  .facts li::before { content: ""; flex: 0 0 7px; height: 7px; border-radius: 50%; background: var(--gold); margin-top: 9px; }
+  .big { font-family: "Cormorant Garamond", Georgia, serif; font-size: 92px; line-height: 1; color: var(--gold); }
+  .big + p { color: var(--dim); margin-top: 6px; }
+
+  /* code */
+  pre {
+    background: #05070d; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 26px 28px; overflow-x: auto; font-size: 14px; line-height: 1.9;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace; color: #d8dbe6;
+  }
+  pre .c { color: #6b7187; }
+  pre .p { color: var(--gold); user-select: none; }
+  .stack { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .chip { border: 1px solid var(--line); background: var(--panel); padding: 8px 14px; border-radius: 999px; font-size: 13px; color: var(--dim); }
+
+  footer { margin-top: 130px; border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--dim); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  footer a:hover { color: var(--text); }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+  @media (max-width: 920px) {
+    .links .hide { display: none; }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .pipe { grid-template-columns: 1fr; }
+    .step { border-left: 0; border-top: 1px solid var(--line); }
+    .step:first-child { border-top: 0; }
+    .model { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { border-left: 0; }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 600px) {
+    .wrap { padding: 0 16px; }
+    header { padding: 64px 0 40px; }
+    .grid, .gallery { grid-template-columns: 1fr; }
+    .links { gap: 16px; }
+    .stat b { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#" class="brand">MAESTRO</a>
+    <div class="links">
+      <a class="hide" href="#features">Features</a>
+      <a class="hide" href="#how">How it works</a>
+      <a class="hide" href="#model">Model</a>
+      <a class="btn" href="https://github.com/MuhammadTalhakhan2003/Maestro" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">A computer vision project</div>
+    <h1 class="serif">Conduct your <em>canvas.</em></h1>
+    <p class="lede">Maestro turns an ordinary webcam into a creative studio. You draw, write, solve sums and present with nothing but your hands in the air.</p>
+    <div class="cta">
+      <a class="btn gold" href="#demo">▶&nbsp; Watch the demo</a>
+      <a class="btn" href="https://github.com/MuhammadTalhakhan2003/Maestro" target="_blank" rel="noopener">View the source</a>
+    </div>
+
+    <div class="stage" id="demo">
+      <div class="frame">
+        <video id="demo-video" src="assets/maestro_demo.mp4" poster="assets/hero.jpg" controls muted loop playsinline preload="metadata" aria-label="Maestro demo video"></video>
+      </div>
+      <p class="note">The demo is rendered by the app with scripted hand input, so every gesture is easy to follow. The live version runs in real time from a webcam.</p>
+    </div>
+
+    <div class="stats reveal">
+      <div class="stat"><b>30 fps</b><span>real time on a laptop CPU</span></div>
+      <div class="stat"><b>89.47%</b><span>handwriting accuracy (own CNN)</span></div>
+      <div class="stat"><b>21 × 2</b><span>hand landmarks tracked</span></div>
+      <div class="stat"><b>46</b><span>automated tests</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <div class="head reveal">
+      <div class="eyebrow">Features</div>
+      <h2>Everything a mouse can do, and more, without touching anything.</h2>
+    </div>
+    <div class="grid">
+      <div class="card reveal"><div class="n">01</div><h3>Smart ink</h3><p>Index-finger drawing with adaptive smoothing. Push your hand towards the camera to draw a thicker line.</p><span class="tag">One-Euro filter</span></div>
+      <div class="card reveal"><div class="n">02</div><h3>Shape perfection</h3><p>Hold still at the end of a stroke and a wobbly circle, box or triangle becomes exact.</p><span class="tag">Contour analysis</span></div>
+      <div class="card reveal"><div class="n">03</div><h3>Doodle to icon</h3><p>Sketch a heart, star, arrow or check mark and it becomes a clean icon. Basic shapes are never mistaken for symbols.</p><span class="tag">$P point-cloud recogniser</span></div>
+      <div class="card reveal"><div class="n">04</div><h3>Air writing</h3><p>Write in the air, pause, and the handwriting becomes typeset text. Write “7 + 4 =” and the answer appears in gold.</p><span class="tag">Custom CNN · EMNIST</span></div>
+      <div class="card reveal"><div class="n">05</div><h3>Radial menu</h3><p>Show an open palm and a frosted-glass menu opens at your fingertip. Point and hold, or pinch to confirm.</p><span class="tag">Dwell + pinch</span></div>
+      <div class="card reveal"><div class="n">06</div><h3>Grab, zoom, rotate</h3><p>Pinch a stroke to move it. Pinch with both hands to zoom and rotate the canvas, like a touchscreen.</p><span class="tag">Vector canvas · undo/redo</span></div>
+      <div class="card reveal"><div class="n">07</div><h3>Kaleidoscope</h3><p>Mirror, radial and 16-way symmetry for mandala art, rendered live as you draw.</p><span class="tag">Neon · Prism · Calligraphy</span></div>
+      <div class="card reveal"><div class="n">08</div><h3>Presenter mode</h3><p>Selfie segmentation places you on the canvas with a soft rim light. The ink can even sit behind you.</p><span class="tag">Person segmentation</span></div>
+      <div class="card reveal"><div class="n">09</div><h3>Present with your hands</h3><p>Swipe to change slides, raise two fingers for a laser pointer, and annotate each slide.</p><span class="tag">Dynamic gestures</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="gallery">
+      <figure class="reveal"><img src="assets/menu.jpg" alt="Radial menu opened with an open palm" loading="lazy"><figcaption><b>Radial menu.</b>Opens with an open palm; an arc fills as you hold.</figcaption></figure>
+      <figure class="reveal"><img src="assets/air_math.jpg" alt="Handwritten 7 + 4 = recognised and solved as 11" loading="lazy"><figcaption><b>Air maths.</b>Handwriting recognised by the CNN and solved on screen.</figcaption></figure>
+      <figure class="reveal"><img src="assets/shapes.jpg" alt="Hand-drawn shapes perfected into a circle, rectangle and triangle" loading="lazy"><figcaption><b>Shape perfection.</b>Rough strokes become exact geometry.</figcaption></figure>
+      <figure class="reveal"><img src="assets/slides.jpg" alt="Slide with a laser pointer and an annotation" loading="lazy"><figcaption><b>Slides.</b>A laser pointer and annotations that stay on each slide.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="head reveal">
+      <div class="eyebrow">How it works</div>
+      <h2>From pixels to gestures to art, thirty times a second.</h2>
+      <p>Capture and inference run on a background thread while the previous frame renders, so the app keeps pace with the camera.</p>
+    </div>
+    <div class="pipe reveal">
+      <div class="step"><small>01</small><h4>Camera</h4><p>Mirrored webcam frames at 30 fps, on a dedicated capture thread.</p></div>
+      <div class="step"><small>02</small><h4>Hand landmarks</h4><p>MediaPipe finds 21 keypoints on each hand, for up to two hands.</p></div>
+      <div class="step"><small>03</small><h4>Gestures</h4><p>Joint angles, pinch hysteresis, debouncing and One-Euro smoothing.</p></div>
+      <div class="step"><small>04</small><h4>Vector canvas</h4><p>World-space strokes with undo/redo, zoom, rotation and SVG export.</p></div>
+      <div class="step"><small>05</small><h4>Renderer</h4><p>Premultiplied layers, neon glow, incremental strokes and a glass UI.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="model">
+  <div class="wrap">
+    <div class="head reveal">
+      <div class="eyebrow">The handwriting model</div>
+      <h2>A CNN of my own, trained on 131,600 handwritten characters.</h2>
+    </div>
+    <div class="model">
+      <div class="reveal">
+        <div class="big">89.47%</div>
+        <p>Test accuracy on EMNIST-Balanced (47 classes). Published state of the art on this split is about 91%.</p>
+        <ul class="facts">
+          <li>GlyphNet: 3 conv stages and 2 dense layers, 446k parameters, trained in PyTorch.</li>
+          <li>Augmentation for air-written input: rotation, scale, shear, shift and stroke-weight changes.</li>
+          <li>Exported to ONNX and run with OpenCV DNN, so the app does not need PyTorch. Agreement with PyTorch is 100%.</li>
+          <li>Word context resolves look-alikes such as O/0, S/5 and I/1; operators are recognised geometrically.</li>
+        </ul>
+        <div class="chart" style="margin-top:28px"><img src="assets/learning_curves.jpg" alt="Training loss and test accuracy per epoch" loading="lazy"></div>
+      </div>
+      <div class="chart reveal"><img src="assets/confusion_matrix.jpg" alt="Confusion matrix across 47 EMNIST classes" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head reveal">
+      <div class="eyebrow">Try it</div>
+      <h2>Run it on your own machine.</h2>
+      <p>You need Python 3.10 or newer and a webcam. The hand-tracking models download on the first run.</p>
+    </div>
+<pre class="reveal"><span class="p">$ </span>git clone https://github.com/MuhammadTalhakhan2003/Maestro.git
+<span class="p">$ </span>cd Maestro
+<span class="p">$ </span>python -m venv .venv &amp;&amp; .venv\Scripts\activate   <span class="c"># macOS/Linux: source .venv/bin/activate</span>
+<span class="p">$ </span>pip install -r requirements.txt
+<span class="p">$ </span>python main.py                                      <span class="c"># press H in the app for every gesture</span></pre>
+    <div class="stack reveal">
+      <span class="chip">Python</span><span class="chip">OpenCV</span><span class="chip">MediaPipe</span><span class="chip">PyTorch</span><span class="chip">ONNX</span><span class="chip">NumPy</span><span class="chip">Pillow</span><span class="chip">pytest</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><span class="brand" style="font-size:13px">MAESTRO</span>&nbsp;&nbsp;·&nbsp; Built by Muhammad Talha Khan</span>
+    <span><a href="https://github.com/MuhammadTalhakhan2003/Maestro" target="_blank" rel="noopener">GitHub</a> &nbsp;·&nbsp; MIT License</span>
+  </div>
+</footer>
+
+<script>
+  // Fade sections in as they scroll into view.
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+  // Autoplay the demo (muted) when it is visible, unless the visitor prefers reduced motion.
+  const v = document.getElementById("demo-video");
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    new IntersectionObserver(([e]) => { e.isIntersecting ? v.play().catch(() => {}) : v.pause(); },
+      { threshold: 0.35 }).observe(v);
+  }
+</script>
+</body>
+</html>

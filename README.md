@@ -6,9 +6,9 @@ rotate your artwork with hand gestures. A webcam and computer vision replace the
 Built with **Python · OpenCV · MediaPipe · NumPy · PyTorch**. It runs in real time (30 FPS)
 on an ordinary laptop CPU.
 
-[![Maestro demo: kaleidoscope symmetry](docs/hero.jpg)](docs/maestro_demo.mp4)
+[![Maestro demo: kaleidoscope symmetry](docs/hero.jpg)](website/assets/maestro_demo.mp4)
 
-▶️ **[Watch the 84-second demo video](docs/maestro_demo.mp4)**. The video is scripted: the
+🌐 **Website: [maestro-gestures.vercel.app](https://maestro-gestures.vercel.app)** · ▶️ **[Watch the 84-second demo video](website/assets/maestro_demo.mp4)**. The video is scripted: the
 real app is driven by synthetic hands, and a translucent hand is drawn over each frame so
 viewers can see the gestures.
 
