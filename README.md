@@ -191,3 +191,11 @@ grab and move a stroke, zoom with two hands, erase, undo and save.
   to replace the rule-based swipe.
 - **Phase 3: Collaboration.** Face-ID profiles and a real-time shared canvas over
   WebSockets.
+
+## License
+
+[MIT](LICENSE) © 2026 Muhammad Talha Khan
+
+The bundled handwriting model was trained on [EMNIST](https://arxiv.org/abs/1702.05373)
+(Cohen et al., 2017). The hand-tracking and selfie-segmentation models are Google's
+MediaPipe models, which `main.py` downloads under their own licence.
